@@ -133,9 +133,9 @@ resource "aws_s3_bucket_policy" "media_bucket_policy" {
 
 # DynamoDB Table for Media Metadata
 resource "aws_dynamodb_table" "media_metadata" {
-  name           = "media-metadata"
-  billing_mode   = "PAY_PER_REQUEST"
-  hash_key       = "mediaId"
+  name         = "media-metadata"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "mediaId"
 
   attribute {
     name = "mediaId"
@@ -217,11 +217,11 @@ resource "aws_iam_role_policy" "lambda_policy" {
 resource "aws_lambda_function" "media_stream_function" {
   filename         = "lambda_function.zip"
   function_name    = "media-streaming-function"
-  role            = aws_iam_role.lambda_execution_role.arn
-  handler         = "index.handler"
+  role             = aws_iam_role.lambda_execution_role.arn
+  handler          = "index.handler"
   source_code_hash = filebase64sha256("lambda_function.zip")
-  runtime         = "nodejs18.x"
-  timeout         = 30
+  runtime          = "nodejs18.x"
+  timeout          = 30
 
   environment {
     variables = {
@@ -274,7 +274,7 @@ resource "aws_lambda_permission" "apigw_lambda" {
 }
 
 resource "aws_api_gateway_deployment" "media_deployment" {
-  depends_on = [aws_api_gateway_integration.lambda_integration]
+  depends_on  = [aws_api_gateway_integration.lambda_integration]
   rest_api_id = aws_api_gateway_rest_api.media_api.id
   stage_name  = "prod"
 }
