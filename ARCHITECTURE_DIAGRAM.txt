@@ -1,0 +1,54 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                  AWS SERVERLESS MEDIA STREAMING ARCHITECTURE             ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+                              ┌─────────────┐
+                              │   Internet  │
+                              │    Users    │
+                              └──────┬──────┘
+                                     │
+                    ┌────────────────┴────────────────┐
+                    │                                  │
+              ┌─────▼──────┐                    ┌─────▼──────┐
+              │ CloudFront │                    │API Gateway │
+              │    CDN     │                    │  REST API  │
+              └─────┬──────┘                    └─────┬──────┘
+                    │                                  │
+                    │                           ┌──────▼──────┐
+              ┌─────▼──────┐                   │   Lambda    │
+              │     S3     │◄──────────────────│  Function   │
+              │   Bucket   │                   │ (Node.js)   │
+              │  (Media)   │                   └──────┬──────┘
+              └────────────┘                          │
+                                              ┌───────┴───────┐
+                                              │               │
+                                        ┌─────▼──────┐  ┌────▼─────┐
+                                        │  DynamoDB  │  │    S3    │
+                                        │  (Metadata)│  │ (Content)│
+                                        └────────────┘  └──────────┘
+
+                              ┌──────────────────────┐
+                              │    VPC (10.0.0.0/16) │
+                              ├──────────────────────┤
+                              │  Subnet 1 (us-east-1a)│
+                              │  Subnet 2 (us-east-1b)│
+                              │  Internet Gateway     │
+                              │  Route Tables         │
+                              │  Security Groups      │
+                              └──────────────────────┘
+
+                              ┌──────────────────────┐
+                              │    CloudWatch Logs   │
+                              │  (Monitoring & Logs) │
+                              └──────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ KEY FEATURES                                                             ║
+╠══════════════════════════════════════════════════════════════════════════╣
+║ ✓ Serverless Architecture (No server management)                        ║
+║ ✓ High Availability (Multi-AZ deployment)                               ║
+║ ✓ Auto-Scaling (Handles 200+ users/hour)                                ║
+║ ✓ Global CDN (CloudFront edge locations)                                ║
+║ ✓ Secure (Private S3, IAM roles, HTTPS)                                 ║
+║ ✓ Cost-Effective (~$22/month)                                           ║
+╚══════════════════════════════════════════════════════════════════════════╝
