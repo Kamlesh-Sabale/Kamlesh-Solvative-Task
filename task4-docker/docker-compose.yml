@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: media_streaming_web
+    ports:
+      - "8888:80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+    restart: unless-stopped
+    networks:
+      - streaming_network
+
+networks:
+  streaming_network:
+    driver: bridge

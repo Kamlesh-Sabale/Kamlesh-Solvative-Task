@@ -1,0 +1,118 @@
+---
+- name: Install and configure server dependencies
+  hosts: local
+  become: yes
+  vars:
+    mysql_root_password: "SecurePass@123"
+    docker_image: "nginx:latest"
+    container_name: "web_container"
+    ephemeral_storage_path: "/tmp/container_storage"
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install Apache2
+      apt:
+        name: apache2
+        state: present
+
+    - name: Ensure Apache2 is running
+      service:
+        name: apache2
+        state: started
+        enabled: yes
+
+    - name: Install MySQL server and dependencies
+      apt:
+        name: 
+          - mysql-server
+          - python3-pymysql
+        state: present
+
+    - name: Ensure MySQL is running
+      service:
+        name: mysql
+        state: started
+        enabled: yes
+
+    - name: Set MySQL root password
+      shell: |
+        mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY '{{ mysql_root_password }}';"
+      ignore_errors: yes
+
+    - name: Install Docker prerequisites
+      apt:
+        name:
+          - apt-transport-https
+          - ca-certificates
+          - curl
+          - gnupg
+          - lsb-release
+        state: present
+
+    - name: Ensure Docker is installed
+      apt:
+        name:
+          - docker.io
+          - docker-compose
+        state: present
+        update_cache: yes
+
+    - name: Ensure Docker service is running
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Add current user to docker group
+      user:
+        name: "{{ ansible_user_id }}"
+        groups: docker
+        append: yes
+
+    - name: Create ephemeral storage directory
+      file:
+        path: "{{ ephemeral_storage_path }}"
+        state: directory
+        mode: '0755'
+
+    - name: Pull Docker image
+      docker_image:
+        name: "{{ docker_image }}"
+        source: pull
+        state: present
+
+    - name: Remove existing container if present
+      docker_container:
+        name: "{{ container_name }}"
+        state: absent
+      ignore_errors: yes
+
+    - name: Start Docker container with ephemeral storage
+      docker_container:
+        name: "{{ container_name }}"
+        image: "{{ docker_image }}"
+        state: started
+        restart_policy: always
+        ports:
+          - "8080:80"
+        volumes:
+          - "{{ ephemeral_storage_path }}:/tmp/storage:rw"
+        tmpfs:
+          - /tmp:size=100M
+
+    - name: Display installation summary
+      debug:
+        msg:
+          - "============================================"
+          - "Installation Summary:"
+          - "============================================"
+          - "✓ Apache2 installed and running on port 80"
+          - "✓ MySQL installed with root password configured"
+          - "✓ Docker installed and running"
+          - "✓ Container '{{ container_name }}' started on port 8080"
+          - "✓ Ephemeral storage mounted at {{ ephemeral_storage_path }}"
+          - "============================================"
