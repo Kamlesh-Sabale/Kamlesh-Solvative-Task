@@ -68,7 +68,7 @@ cd task3-scripts
 \`\`\`bash
 cd task4-docker
 docker-compose up -d
-# Access: http://localhost:8888
+# Access: http://13.210.137.198:8888/
 \`\`\`
 
 ## 🔒 Security Features
