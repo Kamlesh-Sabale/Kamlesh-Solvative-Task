@@ -38,8 +38,7 @@ docker rm media-app
 ```
 
 ## Access Application
-- Local: http://localhost:8888
-- Network: http://YOUR_IP:8888
+http://13.210.137.198:8888/
 
 ## Features
 - Responsive design
